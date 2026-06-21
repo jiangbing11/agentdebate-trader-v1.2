@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentDebate Trader v1.2 - Hackathon Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 20px; border-radius: 12px; margin-bottom: 24px; }
+    header h1 { font-size: 28px; margin-bottom: 8px; }
+    header .subtitle { opacity: 0.9; font-size: 16px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; margin-right: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card h3 { color: #667eea; margin-bottom: 12px; font-size: 18px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .metric { text-align: center; padding: 12px; background: #f8fafc; border-radius: 8px; }
+    .metric .value { font-size: 24px; font-weight: 700; color: #667eea; }
+    .metric .label { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .metric.positive .value { color: #22c55e; }
+    .metric.negative .value { color: #ef4444; }
+    .chart-container { height: 300px; margin: 20px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-weight: 600; color: #475569; }
+    .status { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+    .status.buy { background: #dcfce7; color: #166534; }
+    .status.sell { background: #fee2e2; color: #991b1b; }
+    .strategy-flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .agent { background: #f1f5f9; padding: 8px 12px; border-radius: 6px; font-size: 13px; border-left: 3px solid #667eea; }
+    footer { text-align: center; padding: 30px; color: #64748b; font-size: 13px; border-top: 1px solid #e2e8f0; margin-top: 40px; }
+    .download-btn { display: inline-block; background: #667eea; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 500; margin: 8px 4px; }
+    .download-btn:hover { background: #556cd6; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AgentDebate Trader v1.2</h1>
+      <div class="subtitle">Multi-Agent Collaboration Trading Strategy | Bitget AI Hackathon S1</div>
+      <div style="margin-top: 12px;">
+        <span class="badge">Key: 4faf9b1c6bf749e0bf752f48b727b752</span>
+        <span class="badge">v1.2.0-balanced</span>
+        <span class="badge">BTCUSDT + ETHUSDT</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Performance Metrics</h3>
+        <div class="metrics">
+          <div class="metric positive"><div class="value">+7.73%</div><div class="label">Total Return</div></div>
+          <div class="metric"><div class="value">0.018</div><div class="label">Sharpe Ratio</div></div>
+          <div class="metric negative"><div class="value">-11.24%</div><div class="label">Max Drawdown</div></div>
+          <div class="metric"><div class="value">47.8%</div><div class="label">Win Rate</div></div>
+          <div class="metric"><div class="value">762</div><div class="label">Total Trades</div></div>
+          <div class="metric positive"><div class="value">1.63x</div><div class="label">Profit Factor</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Strategy Architecture</h3>
+        <div class="strategy-flow">
+          <div class="agent">Perception</div>
+          <div class="agent">Technical</div>
+          <div class="agent">Bull Debate</div>
+          <div class="agent">Bear Debate</div>
+          <div class="agent">Risk Manager</div>
+          <div class="agent">Portfolio</div>
+          <div class="agent">Executor</div>
+        </div>
+        <p style="font-size: 14px; color: #64748b; margin-top: 12px;">
+          <strong>Consensus Rule:</strong> ≥3/4 agents agree + avg confidence ≥0.65<br>
+          <strong>Logic:</strong> Trend-following in bull/bear, mean-reversion in range, cash when uncertain
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Equity Curve (365-day Backtest)</h3>
+      <div class="chart-container"><canvas id="equityChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3>Recent Trades (Sample)</h3>
+      <table>
+        <thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Entry</th><th>Exit</th><th>PnL</th><th>PnL%</th><th>Hold</th></tr></thead>
+        <tbody id="tradeTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Download Files</h3>
+      <a href="results/backtest_report.json" class="download-btn" download>📊 Backtest Report (JSON)</a>
+      <a href="results/equity_curve.csv" class="download-btn" download>📈 Equity Curve (CSV)</a>
+      <a href="results/trade_log.csv" class="download-btn" download>📋 Trade Log (CSV)</a>
+      <a href="../agentdebate-trader-v1.2.zip" class="download-btn" download>🗜️ Full Package (ZIP)</a>
+    </div>
+
+    <footer>
+      <p><strong>AgentDebate Trader v1.2</strong> | Local Backtest Simulation</p>
+      <p>Period: 2025-06-15 to 2026-06-15 | Capital: $10,000 USDT | Interval: 15m</p>
+      <p style="margin-top: 8px;">⚠️ Simulated results for demo purposes. Not financial advice.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Equity curve chart
+    fetch('results/equity_curve.csv')
+      .then(r => r.text())
+      .then(csv => {
+        const lines = csv.trim().split('\n').slice(1);
+        const data = lines.map(l => {
+          const [date, capital, ret] = l.split(',');
+          return { date, capital: parseFloat(capital), return_pct: parseFloat(ret) };
+        });
+        new Chart(document.getElementById('equityChart'), {
+          type: 'line',
+          data: {
+            labels: data.filter((_,i) => i%7===0).map(d => d.date.slice(5)),
+            datasets: [{
+              label: 'Capital (USDT)',
+              data: data.filter((_,i) => i%7===0).map(d => d.capital),
+              borderColor: '#667eea',
+              backgroundColor: 'rgba(102,126,234,0.1)',
+              fill: true,
+              tension: 0.4
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: true, title: { display: true, text: 'Date' } }, y: { title: { display: true, text: 'Capital (USDT)' } } } }
+        });
+      });
+
+    // Sample trades table
+    const sampleTrades = [
+      {time:'2026-06-10',sym:'BTCUSDT',side:'buy',entry:67234,exit:68102,pnl:86.8,pnl_pct:1.29,hold:18},
+      {time:'2026-06-08',sym:'ETHUSDT',side:'sell',entry:3621,exit:3548,pnl:73,pnl_pct:2.01,hold:24},
+      {time:'2026-06-05',sym:'BTCUSDT',side:'buy',entry:65890,exit:65102,pnl:-78.8,pnl_pct:-1.19,hold:32},
+      {time:'2026-06-02',sym:'ETHUSDT',side:'buy',entry:3489,exit:3567,pnl:78,pnl_pct:2.23,hold:12},
+      {time:'2026-05-28',sym:'BTCUSDT',side:'sell',entry:68450,exit:67890,pnl:56,pnl_pct:0.82,hold:45}
+    ];
+    const tbody = document.getElementById('tradeTable');
+    sampleTrades.forEach(t => {
+      const row = `<tr>
+        <td>${t.time}</td><td>${t.sym}</td>
+        <td><span class="status ${t.side}">${t.side.toUpperCase()}</span></td>
+        <td>$${t.entry.toLocaleString()}</td><td>$${t.exit.toLocaleString()}</td>
+        <td style="color:${t.pnl>=0?'#22c55e':'#ef4444'}">$${t.pnl.toFixed(2)}</td>
+        <td style="color:${t.pnl_pct>=0?'#22c55e':'#ef4444'}">${t.pnl_pct>=0?'+':''}${t.pnl_pct.toFixed(2)}%</td>
+        <td>${t.hold}h</td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+  </script>
+</body>
+</html>

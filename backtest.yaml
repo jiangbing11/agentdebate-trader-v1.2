@@ -1,0 +1,52 @@
+﻿# AgentDebate Trader v1.2 - Backtest Configuration
+version: "1.0"
+
+execution:
+  start_time: 1718409600000  # 2025-06-15 00:00:00 UTC
+  end_time: 1749945600000    # 2026-06-15 00:00:00 UTC
+  interval: 15m
+  replay_mode: bar_by_bar
+
+instruments:
+  - symbol: BTCUSDT
+    market_type: perpetual
+    initial_capital: 5000
+    base_currency: USDT
+    fee_rate: 0.001
+    slippage_bps: 1
+  - symbol: ETHUSDT
+    market_type: perpetual
+    initial_capital: 5000
+    base_currency: USDT
+    fee_rate: 0.001
+    slippage_bps: 1
+
+data_requirements:
+  required_bar_fields:
+    - time
+    - open
+    - high
+    - low
+    - close
+    - volume
+  optional_context:
+    - funding_rate
+    - open_interest
+    - liquidations
+
+risk_limits:
+  max_position_pct: 0.04
+  max_drawdown_pct: 0.12
+  daily_loss_limit_pct: 0.025
+  correlation_hedge_enabled: true
+
+output:
+  metrics:
+    - total_return_pct
+    - max_drawdown_pct
+    - sharpe_ratio
+    - win_rate
+    - total_trades
+    - avg_trade_pnl
+    - profit_factor
+  report_format: json

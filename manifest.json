@@ -1,0 +1,27 @@
+﻿{
+  "name": "agentdebate-trader",
+  "version": "1.2.0",
+  "display_name": "AgentDebate Trader v1.2",
+  "description": "自适应市场行情的多Agent协作交易团队：7智能体辩论共识 + 动态风控 + 跨品种对冲",
+  "author": "codex-agent",
+  "license": "MIT",
+  "trading_symbols": ["BTCUSDT", "ETHUSDT"],
+  "market_type": "perpetual",
+  "backtest_support": "full",
+  "runtime_profile": "signal_only",
+  "entry_point": "src/strategy.py:run",
+  "playbook_key": "4faf9b1c6bf749e0bf752f48b727b752",
+  "dependencies": {"python": ">=3.11", "packages": ["numpy", "pandas"]},
+  "parameters": {
+    "consensus_threshold": {"type": "float", "default": 0.85, "min": 0.5, "max": 1.0},
+    "position_base_pct": {"type": "float", "default": 0.04, "min": 0.01, "max": 0.10},
+    "stop_loss_atr_mult": {"type": "float", "default": 2.0, "min": 1.0, "max": 5.0},
+    "take_profit_rr": {"type": "float", "default": 2.5, "min": 1.0, "max": 10.0},
+    "max_drawdown_limit": {"type": "float", "default": 0.12, "min": 0.05, "max": 0.30}
+  },
+  "metadata": {
+    "tags": ["multi-agent", "debate-consensus", "risk-managed", "btc", "eth"],
+    "category": "quantitative",
+    "complexity": "advanced"
+  }
+}
